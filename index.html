@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo CRM - Modul Ofertare</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7f5;
+      color: #1f2933;
+    }
+
+    header {
+      background: #0f6b3d;
+      color: white;
+      padding: 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    header span {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: calc(100vh - 68px);
+    }
+
+    aside {
+      background: white;
+      border-right: 1px solid #ddd;
+      padding: 24px 16px;
+    }
+
+    aside h3 {
+      color: #0f6b3d;
+      margin-top: 0;
+    }
+
+    aside button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: none;
+      background: #eef7f1;
+      color: #0f6b3d;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    aside button:hover {
+      background: #d9efe1;
+    }
+
+    main {
+      padding: 28px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border-left: 5px solid #0f6b3d;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 26px;
+      color: #0f6b3d;
+    }
+
+    .card p {
+      margin: 8px 0 0;
+      color: #5c6670;
+      font-size: 14px;
+    }
+
+    .section {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 24px;
+    }
+
+    .section h2 {
+      margin-top: 0;
+      color: #0f6b3d;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #cfd8dc;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .required {
+      color: #d93025;
+    }
+
+    .auto {
+      font-size: 12px;
+      color: #2563eb;
+      margin-top: 4px;
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-primary {
+      background: #0f6b3d;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2933;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: white;
+    }
+
+    .status-flow {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .status {
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: #e5e7eb;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .status.active {
+      background: #0f6b3d;
+      color: white;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .alert {
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .alert.success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .alert.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eef7f1;
+      color: #0f6b3d;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .badge.green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.yellow {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .notification {
+      padding: 12px;
+      background: #f8fafc;
+      border-left: 4px solid #0f6b3d;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: none;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>Transilvania Nuts | CRM - Modul Ofertare</h1>
+      <span>Demo POC pentru validare management</span>
+    </div>
+    <strong>Utilizator: Vânzări</strong>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <h3>Meniu CRM</h3>
+      <button onclick="showSection('dashboard')">Dashboard</button>
+      <button onclick="showSection('form')">Creare ofertă</button>
+      <button onclick="showSection('offers')">Oferte</button>
+      <button onclick="showSection('notifications')">Notificări</button>
+    </aside>
+
+    <main>
+      <section id="dashboard" class="page-section">
+        <div class="cards">
+          <div class="card">
+            <h2 id="totalOffers">0</h2>
+            <p>Total oferte create</p>
+          </div>
+          <div class="card">
+            <h2 id="wonOffers">0</h2>
+            <p>Oferte câștigate</p>
+          </div>
+          <div class="card">
+            <h2 id="blockedOffers">0</h2>
+            <p>Oferte blocate</p>
+          </div>
+          <div class="card">
+            <h2 id="lostOffers">0</h2>
+            <p>Oferte pierdute</p>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Status flux ofertare</h2>
+          <div class="status-flow">
+            <span class="status active">Draft / În lucru</span>
+            <span class="status">Ofertă nouă</span>
+            <span class="status">În analiză Achiziții</span>
+            <span class="status">În analiză Comercial</span>
+            <span class="status">Aprobare Director Comercial</span>
+            <span class="status">Transmisă clientului</span>
+            <span class="status">Câștigată</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="form" class="page-section hidden">
+        <div class="section">
+          <h2>Formular inițial de solicitare ofertă</h2>
+
+          <div id="message" class="alert"></div>
+
+          <div class="form-grid">
+            <div>
+              <label>Client <span class="required">*</span></label>
+              <input type="text" id="client" placeholder="Ex: Mega Image" />
+            </div>
+
+            <div>
+              <label>Tip produs <span class="required">*</span></label>
+              <select id="tipProdus" onchange="toggleProductFields()">
+                <option value="">Selectează...</option>
+                <option value="Produs existent">Produs existent</option>
+                <option value="Produs nou">Produs nou</option>
+              </select>
+            </div>
+
+            <div id="produsExistentBox">
+              <label>Produs existent</label>
+              <select id="produsExistent" onchange="autoCompleteProduct()">
+                <option value="">Selectează produs...</option>
+                <option value="Nucă măcinată">Nucă măcinată</option>
+                <option value="Nucă granulată">Nucă granulată</option>
+                <option value="Baton proteic cu migdale">Baton proteic cu migdale</option>
+              </select>
+            </div>
+
+            <div id="produsNouBox" class="hidden">
+              <label>Denumire produs nou <span class="required">*</span></label>
+              <input type="text" id="produsNou" placeholder="Ex: Mix nuci private label" />
+            </div>
+
+            <div id="dezvoltatPentruBox" class="hidden">
+              <label>Produs dezvoltat pentru</label>
+              <select id="dezvoltatPentru">
+                <option value="">Selectează...</option>
+                <option>Brandurile companiei</option>
+                <option>Private Label</option>
+                <option>Trade</option>
+                <option>Extern</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Gramaj <span class="required">*</span></label>
+              <input type="text" id="gramaj" placeholder="Ex: 250g" />
+              <div class="auto">Pentru produs existent se poate completa automat din nomenclator.</div>
+            </div>
+
+            <div>
+              <label>Tip ambalaj <span class="required">*</span></label>
+              <select id="ambalaj">
+                <option value="">Selectează...</option>
+                <option>Caserolă</option>
+                <option>Pillow</option>
+                <option>Stand-up</option>
+                <option>Vid</option>
+                <option>Vid cu gaz</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Cantitate <span class="required">*</span></label>
+              <input type="number" id="cantitate" placeholder="Ex: 10000" />
+            </div>
+
+            <div>
+              <label>Cantitate minimă de comandă</label>
+              <input type="text" id="cantitateMinima" placeholder="Se calculează automat" readonly />
+              <div class="auto">Se rotunjește la nivel de bax sau palet.</div>
+            </div>
+
+            <div>
+              <label>TDV - procent termen rămas de viață <span class="required">*</span></label>
+              <input type="number" id="tdv" placeholder="Ex: 60" />
+            </div>
+
+            <div>
+              <label>Frecvența comenzilor</label>
+              <select id="frecventa">
+                <option value="">Selectează...</option>
+                <option>Săptămânal</option>
+                <option>Bilunar</option>
+                <option>Lunar</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Condiții de livrare</label>
+              <select id="livrare">
+                <option value="">Selectează...</option>
+                <option>Temperatură controlată</option>
+                <option>Fără temperatură controlată</option>
+                <option>1 lot / palet</option>
+                <option>Palet mixat</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Origine</label>
+              <input type="text" id="origine" placeholder="Ex: România / UE / Non-UE" />
+            </div>
+
+            <div>
+              <label>Preț țintă</label>
+              <input type="number" id="pret" placeholder="Ex: 25" />
+            </div>
+
+            <div>
+              <label>Analize <span class="required">*</span></label>
+              <select id="analize">
+                <option value="">Selectează...</option>
+                <option>Da</option>
+                <option>Nu</option>
+              </select>
+            </div>
+
+            <div id="rdBox" class="full hidden">
+              <label>Informații R&D pentru produs nou</label>
+              <textarea id="rdInfo" placeholder="Rețetă, materii prime, tip folie, tip cutie, gaz alimentar, bucăți în bax..."></textarea>
+            </div>
+
+            <div class="full">
+              <label>Observații din discuția cu clientul</label>
+              <textarea id="observatii" placeholder="Scrie observațiile comerciale sau tehnice relevante..."></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-secondary" onclick="saveDraft()">Salvează draft</button>
+            <button class="btn btn-primary" onclick="sendToAnalysis()">Trimite spre analiză</button>
+            <button class="btn btn-warning" onclick="markPartialWon()">Câștigată parțial</button>
+            <button class="btn btn-danger" onclick="resetForm()">Anulează</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="offers" class="page-section hidden">
+        <div class="section">
+          <h2>Lista ofertelor</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Produs</th>
+                <th>Tip produs</th>
+                <th>Cantitate</th>
+                <th>Status</th>
+                <th>Responsabil</th>
+              </tr>
+            </thead>
+            <tbody id="offersTable">
+              <tr>
+                <td colspan="6">Nu există oferte create.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="notifications" class="page-section hidden">
+        <div class="section">
+          <h2>Notificări automate</h2>
+          <div id="notificationsList">
+            <div class="notification">Nu există notificări noi.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let offers = [];
+    let notifications = [];
+
+    function showSection(sectionId) {
+      document.querySelectorAll(".page-section").forEach(section => {
+        section.classList.add("hidden");
+      });
+
+      document.getElementById(sectionId).classList.remove("hidden");
+    }
+
+    function toggleProductFields() {
+      const tipProdus = document.getElementById("tipProdus").value;
+
+      const produsExistentBox = document.getElementById("produsExistentBox");
+      const produsNouBox = document.getElementById("produsNouBox");
+      const dezvoltatPentruBox = document.getElementById("dezvoltatPentruBox");
+      const rdBox = document.getElementById("rdBox");
+
+      if (tipProdus === "Produs nou") {
+        produsExistentBox.classList.add("hidden");
+        produsNouBox.classList.remove("hidden");
+        dezvoltatPentruBox.classList.remove("hidden");
+        rdBox.classList.remove("hidden");
+
+        document.getElementById("gramaj").value = "";
+        document.getElementById("ambalaj").value = "";
+      } else {
+        produsExistentBox.classList.remove("hidden");
+        produsNouBox.classList.add("hidden");
+        dezvoltatPentruBox.classList.add("hidden");
+        rdBox.classList.add("hidden");
+      }
+    }
+
+    function autoCompleteProduct() {
+      const produs = document.getElementById("produsExistent").value;
+      const gramaj = document.getElementById("gramaj");
+      const ambalaj = document.getElementById("ambalaj");
+      const cantitateMinima = document.getElementById("cantitateMinima");
+
+      if (produs === "Nucă măcinată") {
+        gramaj.value = "500g";
+        ambalaj.value = "Stand-up";
+        cantitateMinima.value = "1 palet";
+      } else if (produs === "Nucă granulată") {
+        gramaj.value = "1kg";
+        ambalaj.value = "Vid";
+        cantitateMinima.value = "10 baxuri";
+      } else if (produs === "Baton proteic cu migdale") {
+        gramaj.value = "40g";
+        ambalaj.value = "Pillow";
+        cantitateMinima.value = "20 baxuri";
+      }
+    }
+
+    function showMessage(type, text) {
+      const message = document.getElementById("message");
+      message.className = "alert " + type;
+      message.innerText = text;
+      message.style.display = "block";
+
+      setTimeout(() => {
+        message.style.display = "none";
+      }, 3500);
+    }
+
+    function validateForm() {
+      const client = document.getElementById("client").value.trim();
+      const tipProdus = document.getElementById("tipProdus").value;
+      const gramaj = document.getElementById("gramaj").value.trim();
+      const ambalaj = document.getElementById("ambalaj").value;
+      const cantitate = document.getElementById("cantitate").value;
+      const tdv = document.getElementById("tdv").value;
+      const analize = document.getElementById("analize").value;
+
+      if (!client || !tipProdus || !gramaj || !ambalaj || !cantitate || !tdv || !analize) {
+        showMessage("error", "Completează câmpurile obligatorii înainte de trimiterea spre analiză.");
+        return false;
+      }
+
+      if (tipProdus === "Produs nou") {
+        const produsNou = document.getElementById("produsNou").value.trim();
+
+        if (!produsNou) {
+          showMessage("error", "Pentru produs nou, denumirea produsului este obligatorie.");
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function getProductName() {
+      const tipProdus = document.getElementById("tipProdus").value;
+
+      if (tipProdus === "Produs nou") {
+        return document.getElementById("produsNou").value.trim();
+      }
+
+      return document.getElementById("produsExistent").value;
+    }
+
+    function saveDraft() {
+      const client = document.getElementById("client").value.trim() || "Client nespecificat";
+      const tipProdus = document.getElementById("tipProdus").value || "Nespecificat";
+      const produs = getProductName() || "Produs nespecificat";
+      const cantitate = document.getElementById("cantitate").value || "-";
+
+      offers.push({
+        client,
+        produs,
+        tipProdus,
+        cantitate,
+        status: "Draft / În lucru",
+        responsabil: "Vânzări"
+      });
+
+      notifications.push("Draft salvat de Vânzări.");
+      updateDashboard();
+      updateOffersTable();
+      updateNotifications();
+
+      showMessage("success", "Oferta a fost salvată ca draft.");
+    }
+
+    function sendToAnalysis() {
+      if (!validateForm()) return;
+
+      const client = document.getElementById("client").value.trim();
+      const tipProdus = document.getElementById("tipProdus").value;
+      const produs = getProductName();
+      const cantitate = document.getElementById("cantitate").value;
+      const pret = Number(document.getElementById("pret").value || 0);
+
+      let status = "În analiză Achiziții";
+      let responsabil = "Achiziții";
+
+      if (tipProdus === "Produs nou") {
+        status = "În analiză R&D";
+        responsabil = "R&D";
+        notifications.push("R&D a primit o solicitare pentru definirea produsului nou.");
+      }
+
+      if (pret > 0 && pret < 10) {
+        status = "În aprobare Director Comercial";
+        responsabil = "Director Comercial";
+        notifications.push("Marja estimată este sub prag. Directorul Comercial trebuie să aprobe oferta.");
+      } else {
+        notifications.push("Achizițiile au primit oferta pentru verificare materie primă și ambalaje.");
+        notifications.push("Comercialul va valida prețul, marja și condițiile comerciale.");
+      }
+
+      offers.push({
+        client,
+        produs,
+        tipProdus,
+        cantitate,
+        status,
+        responsabil
+      });
+
+      updateDashboard();
+      updateOffersTable();
+      updateNotifications();
+
+      showMessage("success", "Oferta a fost trimisă spre analiză.");
+    }
+
+    function markPartialWon() {
+      if (!validateForm()) return;
+
+      const client = document.getElementById("client").value.trim();
+      const tipProdus = document.getElementById("tipProdus").value;
+      const produs = getProductName();
+      const cantitate = document.getElementById("cantitate").value;
+
+      offers.push({
+        client,
+        produs,
+        tipProdus,
+        cantitate,
+        status: "Câștigată parțial",
+        responsabil: "Vânzări"
+      });
+
+      notifications.push("Oferta a fost câștigată parțial. Achizițiile primesc notificare pentru cantitatea acceptată.");
+      notifications.push("Dashboardul actualizează cantitatea ofertată, comandată și rămasă.");
+
+      updateDashboard();
+      updateOffersTable();
+      updateNotifications();
+
+      showMessage("success", "Oferta a fost marcată ca fiind câștigată parțial.");
+    }
+
+    function resetForm() {
+      document.querySelectorAll("input, textarea").forEach(field => field.value = "");
+      document.querySelectorAll("select").forEach(field => field.selectedIndex = 0);
+      toggleProductFields();
+      showMessage("success", "Formularul a fost resetat.");
+    }
+
+    function updateDashboard() {
+      document.getElementById("totalOffers").innerText = offers.length;
+
+      document.getElementById("wonOffers").innerText = offers.filter(offer =>
+        offer.status === "Câștigată" || offer.status === "Câștigată parțial"
+      ).length;
+
+      document.getElementById("blockedOffers").innerText = offers.filter(offer =>
+        offer.status === "Blocată"
+      ).length;
+
+      document.getElementById("lostOffers").innerText = offers.filter(offer =>
+        offer.status === "Pierdută"
+      ).length;
+    }
+
+    function updateOffersTable() {
+      const table = document.getElementById("offersTable");
+      table.innerHTML = "";
+
+      if (offers.length === 0) {
+        table.innerHTML = `<tr><td colspan="6">Nu există oferte create.</td></tr>`;
+        return;
+      }
+
+      offers.forEach(offer => {
+        let badgeClass = "yellow";
+
+        if (offer.status.includes("Câștigată")) {
+          badgeClass = "green";
+        }
+
+        if (offer.status === "Pierdută" || offer.status === "Blocată") {
+          badgeClass = "red";
+        }
+
+        table.innerHTML += `
+          <tr>
+            <td>${offer.client}</td>
+            <td>${offer.produs}</td>
+            <td>${offer.tipProdus}</td>
+            <td>${offer.cantitate}</td>
+            <td><span class="badge ${badgeClass}">${offer.status}</span></td>
+            <td>${offer.responsabil}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function updateNotifications() {
+      const list = document.getElementById("notificationsList");
+      list.innerHTML = "";
+
+      if (notifications.length === 0) {
+        list.innerHTML = `<div class="notification">Nu există notificări noi.</div>`;
+        return;
+      }
+
+      notifications.slice().reverse().forEach(notification => {
+        list.innerHTML += `<div class="notification">${notification}</div>`;
+      });
+    }
+  </script>
+</body>
+</html>
